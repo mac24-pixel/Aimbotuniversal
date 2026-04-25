@@ -1,0 +1,190 @@
+--// obf by MacGui
+
+local a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z =
+false,200,false,true,false,true,0.0125,150,nil,"N/A",
+Color3.fromRGB(0,170,127),false,"WhitePower",false,
+game:GetService("RunService"),
+game:GetService("Players"),
+game:GetService("UserInputService"),
+workspace.CurrentCamera,{},Instance,math,task,Vector2,Vector3,CFrame,Enum
+
+local function A(B)
+    local function C(D)
+        if D:FindFirstChild("HumanoidRootPart") then
+            local E = i.new("Highlight")
+            E.Adornee = D
+            E.FillColor = k
+            E.FillTransparency = .5
+            E.OutlineColor = Color3.new(1,1,1)
+            E.OutlineTransparency = .3
+            E.Enabled = d
+            E.Parent = D
+            s[B] = E
+        else
+            v.delay(1,function()
+                if D and D:FindFirstChild("HumanoidRootPart") then
+                    C(D)
+                end
+            end)
+        end
+    end
+    if B.Character then C(B.Character) end
+    B.CharacterAdded:Connect(function(D)
+        wait(.5)
+        C(D)
+    end)
+end
+
+local function D(B)
+    if s[B] then
+        s[B]:Destroy()
+        s[B] = nil
+    end
+end
+
+n.RenderStepped:Connect(function()
+    if d then
+        for _,B in pairs(o:GetPlayers()) do
+            if B ~= o.LocalPlayer then
+                if not s[B] and B.Character and B.Character:FindFirstChild("HumanoidRootPart") then
+                    A(B)
+                elseif s[B] then
+                    s[B].Enabled = d
+                    s[B].FillColor = k
+                end
+            end
+        end
+    else
+        for _,B in pairs(s) do
+            if B then B.Enabled = false end
+        end
+    end
+end)
+
+local function E()
+    local B,C = nil,math.huge
+    local D = p:GetMouseLocation()
+    local F = o.LocalPlayer.Character and o.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and o.LocalPlayer.Character.HumanoidRootPart.Position or Vector3.new()
+
+    for _,G in pairs(o:GetPlayers()) do
+        if G ~= o.LocalPlayer and G.Character then
+            local H = e and G.Character:FindFirstChild("Head") or G.Character:FindFirstChild("HumanoidRootPart")
+            local I = G.Character:FindFirstChild("Humanoid")
+            if H and I and I.Health > 0 then
+                if a and G.Team == o.LocalPlayer.Team then continue end
+                local J,K = q:WorldToViewportPoint(H.Position)
+                if K then
+                    local L = Vector2.new(J.X,J.Y)
+                    local M = (L - D).Magnitude
+                    if M <= b and M < C then
+                        B = G
+                        C = M
+                        local N = (F - H.Position).Magnitude
+                        j = math.floor(N)
+                    end
+                end
+            end
+        end
+    end
+    return B
+end
+
+local function F(B,C)
+    if not f then return B.Position end
+    local D = B.Velocity
+    local E = D.Magnitude
+    local G = game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue()/1000
+    local H = 1 + (E/50)
+    local I = math.max(1,C/100)
+    local J = g * H * I
+    return B.Position + (D * J) + (D * G)
+end
+
+local function G()
+    if i and i.Character then
+        local B = e and i.Character:FindFirstChild("Head") or i.Character:FindFirstChild("HumanoidRootPart")
+        if B then
+            local C = B.Velocity.Magnitude
+            if C > h then i = nil return end
+            local D = F(B,j)
+            q.CFrame = q.CFrame:Lerp(CFrame.new(q.CFrame.Position,D),.2)
+        else
+            i = nil
+        end
+    end
+end
+
+n.RenderStepped:Connect(function()
+    if c then
+        if p:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
+            if not i then i = E() end
+            if i then G() end
+        else
+            i = nil
+        end
+    end
+end)
+
+local function H()
+    if n then return end
+    n = true
+    local B = Instance.new("ScreenGui",game.CoreGui)
+    local C = Instance.new("Frame",B)
+    C.Size = UDim2.new(0,400,0,250)
+    C.Position = UDim2.new(.5,-200,.5,-125)
+    C.BackgroundColor3 = Color3.fromRGB(30,30,30)
+
+    local D = Instance.new("TextLabel",C)
+    D.Size = UDim2.new(1,0,0,50)
+    D.Text = "Welcome"
+    D.TextColor3 = Color3.new(1,1,1)
+
+    local E = Instance.new("TextButton",C)
+    E.Size = UDim2.new(0,160,0,40)
+    E.Position = UDim2.new(.5,-80,1,-60)
+    E.Text = "OK"
+    E.MouseButton1Click:Connect(function()
+        B:Destroy()
+    end)
+end
+
+local function I()
+    if game.CoreGui:FindFirstChild("Aimlock_GUI") then
+        game.CoreGui.Aimlock_GUI:Destroy()
+    end
+
+    local B = Instance.new("ScreenGui",game.CoreGui)
+    B.Name = "Aimlock_GUI"
+
+    local C = Instance.new("Frame",B)
+    C.Size = UDim2.new(0,220,0,285)
+    C.Position = UDim2.new(1,-240,0,20)
+    C.BackgroundColor3 = Color3.fromRGB(25,25,25)
+    C.Active = true
+    C.Draggable = true
+
+    local function D(E,F,G,H)
+        local I = Instance.new("TextButton",C)
+        I.Size = UDim2.new(0,180,0,35)
+        I.Position = UDim2.new(0,20,0,F)
+        I.Text = E..": "..(G and "ON" or "OFF")
+        I.BackgroundColor3 = G and Color3.fromRGB(0,170,127) or Color3.fromRGB(60,60,60)
+        I.MouseButton1Click:Connect(function()
+            G = not G
+            I.Text = E..": "..(G and "ON" or "OFF")
+            I.BackgroundColor3 = G and Color3.fromRGB(0,170,127) or Color3.fromRGB(60,60,60)
+            H(G)
+        end)
+    end
+
+    D("Aimlock",20,c,function(x)c=x end)
+    D("ESP",60,d,function(x)d=x end)
+    D("Prediction",100,f,function(x)f=x end)
+    D("Team",140,a,function(x)a=x end)
+    D("Head",180,e,function(x)e=x end)
+end
+
+I()
+H()
+
+print("[Loaded]")
